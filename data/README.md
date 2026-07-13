@@ -1,25 +1,64 @@
-# Data
+# Data preparation
 
-The notebooks use processed versions of four public traffic forecasting benchmarks. Place the
-required file in this directory before running an experiment.
+The processed benchmark arrays are not redistributed in this repository. Obtain the raw datasets
+from their original providers under the applicable terms, place the expected files under
+`data/raw/`, and run the public processing script.
 
-| Dataset | File | Shape | Chronological split |
-|---|---|---:|---:|
-| PeMS04 | `pems04_processed.npz` | `(16992, 307, 3)` | 6:2:2 |
-| PeMS08 | `pems08_processed.npz` | `(17856, 170, 3)` | 6:2:2 |
-| METR-LA | `metr-la_processed.npz` | `(34272, 207, 3)` | 7:1:2 |
-| PEMS-BAY | `pems-bay_processed.npz` | `(52116, 325, 3)` | 7:1:2 |
+## Expected raw files
 
-Each NPZ file contains `data`, `mean`, and `std`. The `data` array is organized as
-`[time, node, channel]`; its channels are normalized traffic value, time-of-day index, and
-day-of-week index. The notebooks cast the arrays to `float32` when loading them.
+| Dataset | Raw file | Required content |
+|---|---|---|
+| PeMS04 | `raw/PEMS04.npz` | `data` array shaped `(16992, 307, feature)` |
+| PeMS08 | `raw/PEMS08.npz` | `data` array shaped `(17856, 170, feature)` |
+| METR-LA | `raw/vel_metr_la.csv` | timestamp column followed by 207 node-speed columns |
+| PEMS-BAY | `raw/vel_pems_bay.csv` | timestamp column followed by 325 node-speed columns |
 
-The processed arrays are intentionally ignored by Git. An authorized download or archive link will
-be added before the repository is made public. Expected SHA-256 values are recorded in
-`checksums.sha256` and can be checked from this directory with:
+Raw files remain subject to the licences and access terms of their original providers. They are
+ignored by Git and are not covered by the GD-SSM software licence.
 
-```powershell
-Get-FileHash -Algorithm SHA256 *.npz
+## Generate the processed files
+
+From the repository root, run:
+
+```bash
+python data/process_data.py
 ```
 
-Dataset use and redistribution remain subject to the terms of the original providers.
+Use another raw or output directory when needed:
+
+```bash
+python data/process_data.py --raw-dir /path/to/raw --output-dir /path/to/output
+```
+
+A subset can be generated with, for example:
+
+```bash
+python data/process_data.py --datasets pems04 pems08
+```
+
+The script creates:
+
+| Dataset | Output | Shape |
+|---|---|---:|
+| PeMS04 | `pems04_processed.npz` | `(16992, 307, 3)` |
+| PeMS08 | `pems08_processed.npz` | `(17856, 170, 3)` |
+| METR-LA | `metr-la_processed.npz` | `(34272, 207, 3)` |
+| PEMS-BAY | `pems-bay_processed.npz` | `(52116, 325, 3)` |
+
+Each output contains three keys: `data`, `mean`, and `std`. The `data` channels are normalized
+traffic value, time-of-day index in `[0, 287]`, and day-of-week index in `[0, 6]`.
+
+For all four datasets, `mean` and `std` are computed globally from the first 60% of time steps. This
+normalization window is separate from the dataset-specific train/validation/test split subsequently
+applied by the experiment notebooks. Missing or infinite input values are rejected; recorded
+calendar timestamps are retained when constructing temporal features.
+
+## Verification
+
+`process_data.py` automatically compares the generated arrays with `content_checksums.sha256`.
+These canonical digests include every array name, dtype, shape, and value and are stable across
+operating systems. The script also prints the NPZ file-level SHA-256, which can differ across
+platforms because NPZ is a ZIP container with platform metadata.
+
+The processed NPZ files are ignored by Git. Place them directly in `data/` before running the
+training or evaluation notebooks.

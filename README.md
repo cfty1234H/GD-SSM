@@ -49,14 +49,15 @@ The experiments use four public traffic forecasting benchmarks:
 | PEMS-BAY | `data/pems-bay_processed.npz` | `(52116, 325, 3)` | 7:1:2 |
 
 Each sample contains the normalized traffic value, time-of-day index, and day-of-week index.
-Further details are provided in [data/README.md](data/README.md).
-
-Processed arrays are excluded from the normal Git history. Their authorized download or archive
-link will be added when the public release is prepared.
+Processed arrays are not redistributed and are excluded from Git. Obtain the raw benchmarks under
+the original providers' terms and run `python data/process_data.py`; expected raw filenames,
+processing details, and cross-platform content checksums are documented in
+[data/README.md](data/README.md).
 
 ## Running an experiment
 
-1. Place the required processed NPZ file under `data/`.
+1. Generate the required processed NPZ file with `python data/process_data.py`, or place an already
+   verified processed file under `data/`.
 2. Check the corresponding YAML file under `configs/`.
 3. Open the dataset notebook under `experiments/main/`.
 4. Run the notebook from top to bottom.
@@ -103,5 +104,6 @@ persistent archive.
 
 ## Citation and licence
 
-The article citation, repository release identifier, and code licence will be added before the
-repository is made public. Dataset reuse remains subject to the terms of the original providers.
+The source code is released under the [MIT License](LICENSE). The article citation and repository
+release identifier will be added when available. Benchmark datasets are not covered by the software
+licence; their reuse remains subject to the terms of the original providers.

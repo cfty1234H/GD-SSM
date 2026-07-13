@@ -20,6 +20,7 @@ env/
 .ipynb_checkpoints/
 
 # Local data and model binaries
+data/raw/
 data/*.npz
 data/*.pkl
 data/*.nc
@@ -30,7 +31,7 @@ checkpoints/**/*.pth
 checkpoints/**/*.pt
 checkpoints/**/*.ckpt
 !data/README.md
-!data/checksums.sha256
+!data/content_checksums.sha256
 !checkpoints/README.md
 
 # Runtime outputs
