@@ -87,7 +87,8 @@ accuracy.
 
 ## Checkpoint
 
-The current PeMS04 checkpoint is:
+The PeMS04 checkpoint is distributed with the
+[v1.0.0 release](https://github.com/cfty1234H/GD-SSM/releases/tag/v1.0.0):
 
 ```text
 checkpoints/GDSSM_sparseadj_pems04.pth
@@ -99,11 +100,13 @@ SHA-256:
 5fef6396a084bcad34db39dc6d55e46b83ba6abac7a194347ce056ef8583c5e8
 ```
 
-The checkpoint is excluded from normal Git history and will be attached to a versioned release or
-persistent archive.
+The checkpoint is excluded from normal Git history. Download
+[`GDSSM_sparseadj_pems04.pth`](https://github.com/cfty1234H/GD-SSM/releases/download/v1.0.0/GDSSM_sparseadj_pems04.pth)
+from the release assets and verify its SHA-256 value before evaluation.
 
 ## Citation and licence
 
-The source code is released under the [MIT License](LICENSE). The article citation and repository
-release identifier will be added when available. Benchmark datasets are not covered by the software
+The source code is released under the [MIT License](LICENSE). The reproducibility package is
+versioned as [v1.0.0](https://github.com/cfty1234H/GD-SSM/releases/tag/v1.0.0); the article citation
+will be added when it becomes available. Benchmark datasets are not covered by the software
 licence; their reuse remains subject to the terms of the original providers.
