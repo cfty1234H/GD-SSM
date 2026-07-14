@@ -6,16 +6,17 @@ this file to create the NPZ files consumed by the experiment notebooks.
 
 Processing contract
 -------------------
-* use the first 60% of time steps to compute one global mean and standard
-  deviation for the traffic channel;
+* use the dataset's training split to compute one global mean and standard
+  deviation for the traffic channel (60% for PeMS04/PeMS08 and 70% for
+  METR-LA/PEMS-BAY);
 * normalize the traffic channel with those statistics;
 * append a 5-minute time-of-day index in [0, 287] and a day-of-week index in
   [0, 6];
 * save ``data``, ``mean``, and ``std`` in each compressed NPZ file.
 
-The 60% window is the normalization window used to generate the released
-experiment inputs. It is independent of the train/validation/test split used by
-each experiment notebook.
+The normalization window matches the training split used by each experiment
+notebook, so validation and test observations never contribute to the
+normalization statistics.
 """
 
 from __future__ import annotations
@@ -30,7 +31,6 @@ import pandas as pd
 
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-NORMALIZATION_FRACTION = 0.60
 SAMPLE_INTERVAL_MINUTES = 5
 
 
@@ -44,6 +44,7 @@ class DatasetSpec:
     output_filename: str
     expected_time_steps: int
     expected_nodes: int
+    train_fraction: float
     start_time: str | None = None
 
 
@@ -55,6 +56,7 @@ DATASETS: dict[str, DatasetSpec] = {
         output_filename="pems04_processed.npz",
         expected_time_steps=16_992,
         expected_nodes=307,
+        train_fraction=0.60,
         start_time="2018-01-01 00:00:00",
     ),
     "pems08": DatasetSpec(
@@ -64,6 +66,7 @@ DATASETS: dict[str, DatasetSpec] = {
         output_filename="pems08_processed.npz",
         expected_time_steps=17_856,
         expected_nodes=170,
+        train_fraction=0.60,
         start_time="2016-07-01 00:00:00",
     ),
     "metr-la": DatasetSpec(
@@ -73,6 +76,7 @@ DATASETS: dict[str, DatasetSpec] = {
         output_filename="metr-la_processed.npz",
         expected_time_steps=34_272,
         expected_nodes=207,
+        train_fraction=0.70,
     ),
     "pems-bay": DatasetSpec(
         name="pems-bay",
@@ -81,6 +85,7 @@ DATASETS: dict[str, DatasetSpec] = {
         output_filename="pems-bay_processed.npz",
         expected_time_steps=52_116,
         expected_nodes=325,
+        train_fraction=0.70,
     ),
 }
 
@@ -168,11 +173,19 @@ def validate_input(
 
 
 def build_processed_array(
-    values: np.ndarray, timestamps: pd.DatetimeIndex
+    values: np.ndarray,
+    timestamps: pd.DatetimeIndex,
+    normalization_fraction: float,
 ) -> tuple[np.ndarray, np.generic, np.generic]:
     """Normalize traffic values and append time-of-day/day-of-week channels."""
 
-    normalization_end = int(values.shape[0] * NORMALIZATION_FRACTION)
+    if not 0.0 < normalization_fraction < 1.0:
+        raise ValueError(
+            "normalization_fraction must be strictly between 0 and 1; "
+            f"found {normalization_fraction}"
+        )
+
+    normalization_end = int(values.shape[0] * normalization_fraction)
     reference_values = values[:normalization_end]
     mean = np.mean(reference_values)
     std = np.std(reference_values)
@@ -293,12 +306,17 @@ def process_dataset(
         raise ValueError(f"Unsupported input kind: {spec.input_kind}")
 
     validate_input(values, timestamps, spec)
-    processed, mean, std = build_processed_array(values, timestamps)
+    processed, mean, std = build_processed_array(
+        values,
+        timestamps,
+        normalization_fraction=spec.train_fraction,
+    )
     content_digest = processed_content_sha256(processed, mean, std)
     output_path = output_dir / spec.output_filename
     save_processed_npz(output_path, processed, mean, std, overwrite=overwrite)
 
     print(f"[{spec.name}] shape:  {processed.shape}")
+    print(f"[{spec.name}] normalization fraction: {spec.train_fraction:.0%}")
     print(f"[{spec.name}] mean:   {float(mean):.10f}")
     print(f"[{spec.name}] std:    {float(std):.10f}")
     print(f"[{spec.name}] output: {output_path}")

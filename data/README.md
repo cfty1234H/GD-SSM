@@ -48,10 +48,11 @@ The script creates:
 Each output contains three keys: `data`, `mean`, and `std`. The `data` channels are normalized
 traffic value, time-of-day index in `[0, 287]`, and day-of-week index in `[0, 6]`.
 
-For all four datasets, `mean` and `std` are computed globally from the first 60% of time steps. This
-normalization window is separate from the dataset-specific train/validation/test split subsequently
-applied by the experiment notebooks. Missing or infinite input values are rejected; recorded
-calendar timestamps are retained when constructing temporal features.
+The global `mean` and `std` are computed from each dataset's training split: the first 60% of time
+steps for PeMS04 and PeMS08, and the first 70% for METR-LA and PEMS-BAY. These fractions match the
+train/validation/test splits applied by the experiment notebooks, so validation and test
+observations never contribute to normalization statistics. Missing or infinite input values are
+rejected; recorded calendar timestamps are retained when constructing temporal features.
 
 ## Verification
 
