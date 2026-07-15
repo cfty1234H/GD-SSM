@@ -54,6 +54,13 @@ the original providers' terms and run `python data/process_data.py`; expected ra
 processing details, and cross-platform content checksums are documented in
 [data/README.md](data/README.md).
 
+The executed notebook outputs are retained as archival records of the original runs. The reported
+METR-LA and PEMS-BAY runs used the documented 7:1:2 split with legacy arrays whose normalization
+statistics came from the first 60% of timestamps, which is wholly contained in the 70% training
+split. The current preprocessing script uses the complete 70% training window. Consequently, a
+fresh run regenerates those normalization lines and may differ slightly from the stored outputs;
+the stored results have not been retroactively edited.
+
 ## Running an experiment
 
 1. Generate the required processed NPZ file with `python data/process_data.py`, or place an already
